@@ -1,6 +1,7 @@
 name: Website checks
 
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches: [main]
@@ -17,3 +18,28 @@ jobs:
         run: node --check site.js
       - name: Validate pages and local links
         run: python3 .github/check_site.py
+
+  deploy:
+    name: Deploy website to Tencent COS
+    needs: validate
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare static site files
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          rsync -a --exclude='.git/' --exclude='.github/' ./ "$RUNNER_TEMP/site/"
+      - name: Deploy website to Tencent COS
+        uses: TencentCloud/cos-action@v1
+        with:
+          secret_id: ${{ secrets.TENCENT_SECRET_ID }}
+          secret_key: ${{ secrets.TENCENT_SECRET_KEY }}
+          cos_bucket: ${{ vars.SUDOPRIVACY_COS_WEBSITE_BUCKET }}
+          cos_region: ${{ vars.SUDOPRIVACY_COS_WEBSITE_REGION }}
+          local_path: ${{ runner.temp }}/site
+          remote_path: /
+          clean: true
