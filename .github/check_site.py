@@ -1,5 +1,9 @@
+import argparse
+import json
+import os
 from html.parser import HTMLParser
 from pathlib import Path
+from shutil import copy2
 from urllib.parse import unquote, urlsplit
 
 
@@ -34,7 +38,49 @@ class Page(HTMLParser):
             self.footer_text.append(data)
 
 
-root = Path(__file__).resolve().parents[1]
+source = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser()
+parser.add_argument("--package", type=Path, help="Copy and validate the static site in this directory")
+args = parser.parse_args()
+root = source
+if args.package:
+    root = args.package.resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    if any(root.iterdir()):
+        parser.error("--package requires an empty directory")
+    files = [*source.glob("*.html")]
+    files += [
+        source / name for name in (
+            "style.css", "site.js", "news.js", "news-config.json",
+            "brand.png", "hero.webp", "service.jpg", "wechat.jpg",
+            "assets/news-encrypted.v1.json",
+            "assets/vendor/noble-ciphers-2.4.0/aes.js",
+            "assets/vendor/noble-ciphers-2.4.0/_polyval.js",
+            "assets/vendor/noble-ciphers-2.4.0/utils.js",
+            "assets/vendor/noble-ciphers-2.4.0/LICENSE",
+        )
+    ]
+    files += [
+        file
+        for folder in (source / "assets/image", source / "assets/uploadfile", source / "catalog")
+        for file in folder.rglob("*")
+        if file.is_file() and file.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"}
+    ]
+    for file in files:
+        target = root / file.relative_to(source)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        copy2(file, target)
+
+    api_origin = os.environ.get("NEWS_API_ORIGIN", "").strip()
+    if api_origin:
+        url = urlsplit(api_origin)
+        if (url.scheme not in {"http", "https"} or not url.hostname or url.username is not None
+                or url.path not in {"", "/"} or url.query or url.fragment):
+            parser.error("NEWS_API_ORIGIN must be an HTTP(S) origin without a path or credentials")
+        (root / "news-config.json").write_text(
+            json.dumps({"apiOrigin": api_origin}, indent=2) + "\n", encoding="utf-8"
+        )
+
 pages = {path: Page(path) for path in root.glob("*.html")}
 errors = []
 for path, page in pages.items():
@@ -46,8 +92,11 @@ for path, page in pages.items():
         url = urlsplit(reference)
         if url.scheme or url.netloc:
             continue
-        target = (root / unquote(url.path).lstrip("/")).resolve() if url.path else path
-        if not target.is_file():
+        if url.path.startswith("/"):
+            errors.append(f"{path.name}: use a relative resource path for {reference}")
+            continue
+        target = (path.parent / unquote(url.path)).resolve() if url.path else path
+        if not target.is_relative_to(root) or not target.is_file():
             errors.append(f"{path.name}: missing local resource {reference}")
         elif url.fragment and target in pages and unquote(url.fragment) not in pages[target].ids:
             errors.append(f"{path.name}: missing anchor {reference}")

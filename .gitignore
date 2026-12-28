@@ -2,3 +2,10 @@
 .DS_Store
 Thumbs.db
 *.log
+/.news-payment/
+/backend/
+.env
+.env.*
+*.env
+*.pem
+*.key

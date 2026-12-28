@@ -202,6 +202,48 @@ dialog p { margin-top: 18px; color: var(--muted) }
 .close { position: absolute; right: 14px; top: 10px; width: 40px; font-size: 28px; color: var(--muted) }
 #contact-info { text-align: center; font-size: 15px }
 #contact-info .codes { justify-content: center; margin-top: 28px }
+
+.news-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(245px, 28%);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: start;
+}
+.news-article { padding: 24px 0; border-bottom: 1px solid var(--line) }
+.news-article h3 { margin: 4px 0 8px; font-size: clamp(20px, 2.2vw, 26px); line-height: 1.45 }
+.news-article p, .news-pricing p { color: var(--muted) }
+.news-article .news-topic { color: var(--accent); font-size: 14px }
+.news-action { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-top: 16px; color: var(--accent) }
+.news-action .contact { margin-left: 0 }
+.news-pricing { padding: 24px; background: #fff9f2; border: 1px solid var(--line); border-radius: 10px }
+.news-pricing dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; margin: 18px 0 }
+.news-pricing dt { color: var(--muted) }
+.news-pricing dd { margin: 0; font-weight: 600 }
+.news-pricing p { border-top: 1px solid var(--line); padding-top: 14px; font-size: 14px }
+#news-payment {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+}
+#news-payment fieldset { margin: 18px 0; padding: 8px 12px 12px; border: 1px solid var(--line); border-radius: 6px }
+#news-payment label { display: block; padding: 4px 0; cursor: pointer }
+#news-payment input { accent-color: var(--accent) }
+.news-payment-terms { margin: 2px 0 18px; font-size: 14px }
+.news-payment-terms summary { color: var(--accent); cursor: pointer }
+.news-payment-terms-body { margin-top: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 6px }
+.news-payment-terms-body h3 { margin: 0; font-size: 16px }
+.news-payment-terms-body h4 { margin: 14px 0 0 }
+.news-payment-terms-body p { margin-top: 6px; overflow-wrap: anywhere }
+.news-payment-terms-body a { color: var(--accent); text-decoration: underline }
+#news-payment .primary:disabled { background: #f2e8df; color: var(--muted); cursor: not-allowed }
+#news-payment-qr img { display: block; max-width: 100%; height: auto; margin: 12px auto }
+#news-payment-qr .link { display: flex; text-decoration: underline }
+#news-demo-scan .primary { margin: 16px 0 }
+
 @media (max-width: 1050px) {
   .wrap { width: 90% }
   .catalogue, .features { grid-template-columns: repeat(2, minmax(0, 1fr)) }
@@ -235,6 +277,7 @@ dialog p { margin-top: 18px; color: var(--muted) }
   #about { grid-template-columns: 1fr; gap: 18px }
 
   .section { padding-block: 40px }
+  .news-layout { grid-template-columns: 1fr }
   nav.open { max-height: calc(100dvh - var(--header)); overflow-y: auto }
   .group { display: block; height: auto }
   .group button { width: 100%; height: 45px; justify-content: center }
