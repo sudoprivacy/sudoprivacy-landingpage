@@ -66,7 +66,7 @@ if (backTop) {
     event.preventDefault()
     window.scrollTo({ top: 0 })
   }
-  const hero = document.querySelector('.hero')
+  const hero = document.querySelector('.hero, .subhero')
   const observer = new IntersectionObserver(([entry]) => {
     backTop.hidden = entry.intersectionRatio > 0.5
   }, { threshold: 0.5 })
