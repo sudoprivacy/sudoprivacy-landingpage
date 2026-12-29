@@ -15,9 +15,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check JavaScript syntax
-        run: node --check site.js
-      - name: Validate pages and local links
-        run: python3 .github/check_site.py
+        run: |
+          node --check site.js
+          node --check news.js
+      - name: Validate static site package
+        run: python3 .github/check_site.py --package "$RUNNER_TEMP/site"
 
   deploy:
     name: Deploy website to Tencent COS
@@ -30,9 +32,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Prepare static site files
-        run: |
-          mkdir -p "$RUNNER_TEMP/site"
-          rsync -a --exclude='.git/' --exclude='.github/' ./ "$RUNNER_TEMP/site/"
+        env:
+          NEWS_API_ORIGIN: ${{ vars.NEWS_API_ORIGIN }}
+        run: python3 .github/check_site.py --package "$RUNNER_TEMP/site"
       - name: Deploy website to Tencent COS
         uses: TencentCloud/cos-action@v1
         with:
